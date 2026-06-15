@@ -1,0 +1,86 @@
+// Schema Prisma - RankBoost SEO SaaS
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  AGENCY
+}
+
+enum AuditStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  passwordHash String
+  company   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan                   Plan      @default(FREE)
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+  subscriptionStatus     String?
+
+  projects Project[]
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  domain    String
+  createdAt DateTime @default(now())
+
+  keywords Keyword[]
+  audits   SeoAudit[]
+}
+
+model Keyword {
+  id         String   @id @default(cuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  term       String
+  targetUrl  String?
+  location   String   @default("France")
+  createdAt  DateTime @default(now())
+
+  snapshots RankingSnapshot[]
+}
+
+model RankingSnapshot {
+  id        String   @id @default(cuid())
+  keywordId String
+  keyword   Keyword  @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  position  Int
+  date      DateTime @default(now())
+
+  @@index([keywordId, date])
+}
+
+model SeoAudit {
+  id        String      @id @default(cuid())
+  projectId String
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String
+  score     Int         @default(0)
+  status    AuditStatus @default(COMPLETED)
+  issues    String      @default("[]")
+  createdAt DateTime    @default(now())
+}
