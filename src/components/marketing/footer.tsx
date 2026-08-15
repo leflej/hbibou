@@ -28,6 +28,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-slate-500">
               <li><Link href="/#comment-ca-marche" className="hover:text-slate-900">Comment ça marche</Link></li>
               <li><Link href="/#faq" className="hover:text-slate-900">FAQ</Link></li>
+              <li><Link href="/avis" className="hover:text-slate-900">Donnez votre avis</Link></li>
               <li><Link href="/register" className="hover:text-slate-900">Créer un compte</Link></li>
             </ul>
           </div>
