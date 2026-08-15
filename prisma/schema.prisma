@@ -84,3 +84,11 @@ model SeoAudit {
   issues    String      @default("[]")
   createdAt DateTime    @default(now())
 }
+
+model Feedback {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String
+  email     String?
+  createdAt DateTime @default(now())
+}
